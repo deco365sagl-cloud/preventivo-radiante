@@ -1,5 +1,5 @@
 // Cache per uso offline. Cambiare VERSION a ogni rilascio.
-const VERSION = 'v0.5.0';
+const VERSION = 'v0.6.0';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'img/logo-giacomini.png', 'img/logo-giacomini-bianco.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
