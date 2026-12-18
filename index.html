@@ -170,6 +170,26 @@ button.th:hover{transform:scale(1.06);box-shadow:0 6px 18px rgba(16,24,40,.18)}b
 .lbt img{display:block;width:52px;height:52px;border-radius:8px;background:#fff}
 @media(max-width:600px){.lb{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto}.lb figure{grid-column:1/-1}.lba{grid-row:2;margin-top:10px}.lbp{grid-column:1}.lbn{grid-column:2}.lbf{width:86vw;padding:18px}}
 @keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.94)}}
+h3 .opt{font-size:12px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:999px;padding:2px 8px}
+.upl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(179,18,43,.25)}
+#planFile:focus-visible+*,label:focus-within .upl{outline:3px solid var(--blue)}
+.pt{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto}
+.pt[hidden]{display:none}
+.pthd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.pthd .seg{flex:1;max-width:560px}.pthd .seg button{font-size:14px;padding:0 8px}
+.pta{display:flex;gap:8px;align-items:center}.ptx{border:0;background:var(--soft);border-radius:50%;width:44px;padding:0}
+.ptc{position:relative;overflow:hidden;touch-action:none;background:#e9ebef;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.ptv{position:absolute;left:0;top:0;transform-origin:0 0}
+.ptv img{display:block;pointer-events:none;max-width:none}
+.ptv svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.ptz{position:absolute;right:12px;top:12px;display:grid;gap:6px}.ptz button{width:44px;padding:0;background:var(--card);box-shadow:var(--sh);font-size:20px}
+.ptbar{background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:42vh;overflow:auto}
+.ptbar .msg{font-size:15px}.ptbar .msg b{color:var(--red)}
+.ptbar .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.ptbar .row2>div{min-width:130px;flex:1}
+.ptch{display:flex;flex-wrap:wrap;gap:6px}.ptch span{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:4px 4px 4px 12px;font-size:14px}
+.ptch button{min-height:28px;width:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mute)}
+@media(max-width:600px){.pthd .seg{order:3;flex-basis:100%;max-width:none}.pta{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -208,14 +228,18 @@ button.th:hover{transform:scale(1.06);box-shadow:0 6px 18px rgba(16,24,40,.18)}b
 </section>
 
 <section class="step" data-step="2" hidden>
-<div class="sh"><span class="kick">Fase 2 di 4</span><h2>Stanze e potenza</h2><p>Inserisci la potenza richiesta, poi ogni stanza con i suoi m².</p></div>
+<div class="sh"><span class="kick">Fase 2 di 4</span><h2>Stanze e potenza</h2><p>Inserisci la potenza richiesta, poi le stanze: a mano oppure ricalcandole sulla pianta.</p></div>
 <div class="blk"><h3><em>a</em> Potenza termica richiesta</h3>
 <div class="row">
 <div><label for="kw">Totale (kW)</label><input id="kw" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Es. 6,5"></div>
 <div style="display:flex;align-items:end"><label class="chk" style="margin:0 0 10px"><input type="checkbox" id="perRoom"> Per singola stanza</label></div>
 </div>
 <p class="hint" id="kwHint"></p></div>
-<div class="blk"><h3><em>b</em> Stanze</h3>
+<div class="blk"><h3><em>b</em> Pianta <span class="opt">facoltativa</span></h3>
+<p class="hint" style="margin:0 0 10px">Carica la pianta (PDF o foto) e ricalca le stanze toccando gli angoli: m², stanze, collettore e schema si creano da soli.</p>
+<div class="btns" style="margin:0"><label for="planFile" style="margin:0"><span class="upl">Carica pianta…</span></label><input id="planFile" type="file" accept=".pdf,application/pdf,image/*" style="position:absolute;width:1px;height:1px;opacity:0"><button id="planEdit" hidden>Modifica ricalco</button><button class="ghost" id="planDel" hidden>Rimuovi pianta</button></div>
+<p class="hint" id="planInfo"></p></div>
+<div class="blk"><h3><em>c</em> Stanze</h3>
 <div id="rooms"></div>
 <button class="ghost" id="addRoom">+ Aggiungi stanza</button>
 <div style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px" class="row">
@@ -263,8 +287,15 @@ button.th:hover{transform:scale(1.06);box-shadow:0 6px 18px rgba(16,24,40,.18)}b
 
 <aside class="sum" id="sum" aria-label="Riepilogo"></aside>
 </main>
-<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.7</p>
+<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.8</p>
 <div id="toast" role="status"></div>
+<div id="pt" class="pt" hidden role="dialog" aria-modal="true" aria-label="Ricalco pianta">
+<div class="pthd"><div class="seg" id="ptTools"><button data-t="scala">1 · Scala</button><button data-t="stanze">2 · Stanze</button><button data-t="coll">3 · Collettore</button></div>
+<div class="pta"><button class="pri" id="ptDone">Usa la pianta</button><button class="ptx" id="ptX" aria-label="Chiudi senza salvare">✕</button></div></div>
+<div class="ptc" id="ptC"><div class="ptv" id="ptV"><img id="ptImg" alt="Pianta caricata" draggable="false"><svg id="ptS"></svg></div>
+<div class="ptz"><button id="ptZi" aria-label="Ingrandisci">+</button><button id="ptZo" aria-label="Riduci">−</button><button id="ptZf" aria-label="Adatta">⤢</button></div></div>
+<div class="ptbar" id="ptBar"></div>
+</div>
 <div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Foto prodotto">
 <button class="lbx" id="lbX" aria-label="Chiudi">✕</button>
 <button class="lba lbp" id="lbP" aria-label="Foto precedente">‹</button>
@@ -382,7 +413,7 @@ function render(){
   $('bom').tFoot.innerHTML='<tr><td>Totale'+(sc?' (sconto '+fmt(sc)+'%)':'')+'</td><td></td><td></td><td class="n">'+(tot?val+' '+fmt(net,2):val+' —')+'</td></tr>';
   $('circ').tBodies[0].innerHTML=r.R.map(x=>'<tr data-id="'+x.idx+'"><td>'+esc(x.n)+'</td><td class="n">'+fmt(x.m2,1)+'</td><td class="n">'+x.passo+' cm</td><td class="n">'+(x.q?fmt(x.q):'–')+'</td><td class="n">'+x.c+'</td><td class="n">'+fmt(x.tubo)+' m</td></tr>').join('');
   last=r;last.tot=tot;last.net=net;
-  drawSchema();sumUI();
+  drawSchema();sumUI();planUI();
   }
 let last;
 
@@ -398,6 +429,7 @@ function roomsUI(){
 const CIRC=['#e0435c','#1f7ae0','#e8891c','#16a085','#8b5cf6','#c2410c','#0e7490','#db2777','#65a30d','#b45309'];
 function drawSchema(){
   const svg=$('schema');if(!svg)return;
+  if(planMode()){drawPlan(svg,last||calc(S,P));return}
   const W=Math.max(300,svg.clientWidth||600),H=Math.round(Math.min(460,Math.max(260,W*0.62)));
   svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
   const ink=getComputedStyle(document.body).color,cs0=getComputedStyle($('out')),card=cs0.backgroundColor,lineC=cs0.borderTopColor;let selG='';
@@ -550,6 +582,7 @@ function bind(){
   $('lb').addEventListener('click',e=>{if(e.target===$('lb'))lbClose()});
   document.addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')lbClose();else if(e.key==='ArrowLeft')lbShow(gi-1);else if(e.key==='ArrowRight')lbShow(gi+1);else if(e.key==='Tab'){const f=[...$('lb').querySelectorAll('button')],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}});
   {let sx=null;const fg=document.querySelector('#lb figure');fg.addEventListener('pointerdown',e=>sx=e.clientX);fg.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)lbShow(gi+(e.clientX<sx?1:-1));sx=null})}
+  ptInit();
   $('bNext').onclick=()=>go(step+1);$('bPrev').onclick=()=>go(step-1);
   $('addRoom').onclick=()=>{S.rooms.push({n:'Stanza '+(S.rooms.length+1),t:'Camera',m2:12,kw:''});roomsUI();render();$('rn'+(S.rooms.length-1)).focus()};
   $('bom').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value.trim();const nv=v.replace(',','.');if(v&&+nv!==LISTINO[k])prices[k]=nv;else delete prices[k];ls.set('rad.prices',prices);render()});
@@ -571,9 +604,188 @@ function bind(){
   $('schema').addEventListener('keydown',e=>{const h=e.target.closest('.hit');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(h.dataset.id);setTimeout(()=>{const n=$('schema').querySelector('.hit[data-id="'+h.dataset.id+'"]');n&&n.focus()})}});
   $('circ').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){selRoom=null;go(3,true);pick(tr.dataset.id);$('schema').scrollIntoView({behavior:'smooth',block:'center'})}});
 }
+
+// ---------- Pianta: ricalco guidato ----------
+let PLANIMG=(()=>{try{return localStorage.getItem('rad.planimg')||''}catch(e){return ''}})();
+const PT={w:0,h:0,cpp:0,ratio:100,paperW:0,rooms:[],cur:[],coll:null,tool:'stanze',cal:[],form:null,V:{x:0,y:0,k:1}};
+const pArea=(pts,cpp)=>{let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2*cpp*cpp/1e4};
+const pCent=pts=>{let a=0,x=0,y=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length],f=p[0]*q[1]-q[0]*p[1];a+=f;x+=(p[0]+q[0])*f;y+=(p[1]+q[1])*f}if(Math.abs(a)<1e-6){return [pts.reduce((s,p)=>s+p[0],0)/pts.length,pts.reduce((s,p)=>s+p[1],0)/pts.length]}return [x/(3*a),y/(3*a)]};
+const pIn=(pt,pts)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const pBox=pts=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+const planMode=()=>!!(S.plan&&PLANIMG&&S.rooms.length&&S.rooms.every(r=>r.poly&&r.poly.length>2)&&(!S.corr||(S.corrPoly&&S.corrPoly.length)));
+async function planLoad(file){
+  toast('Carico la pianta…');
+  try{
+    let url,w,h,paperW=0;
+    if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+      let pdfjs;try{pdfjs=await import('./vendor/pdfjs/pdf.min.mjs')}catch(e){pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs')}
+      pdfjs.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href;
+      const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+      const pg=await doc.getPage(1),v1=pg.getViewport({scale:1}),sc=Math.min(4,2800/Math.max(v1.width,v1.height)),v=pg.getViewport({scale:sc});
+      const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:x,viewport:v}).promise;url=c.toDataURL('image/jpeg',.8);w=c.width;h=c.height;paperW=v1.width*25.4/72;
+    }else{
+      const src=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(file)});
+      const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
+      const sc=Math.min(1,2800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);url=c.toDataURL('image/jpeg',.8);w=c.width;h=c.height;
+    }
+    PLANIMG=url;try{localStorage.setItem('rad.planimg',url)}catch(e){toast('La pianta è grande: resta solo finché la pagina è aperta.')}
+    Object.assign(PT,{w,h,paperW,ratio:100,cpp:paperW?paperW/w*100/10:0,rooms:[],cur:[],coll:null,cal:[],form:null});
+    ptOpen(paperW?'stanze':'scala');
+  }catch(e){console.error(e);toast('Non riesco a leggere questo file.')}
+}
+function ptOpen(tool){
+  $('ptImg').src=PLANIMG;$('ptImg').width=PT.w;$('ptImg').height=PT.h;
+  const sv=$('ptS');sv.setAttribute('width',PT.w);sv.setAttribute('height',PT.h);sv.setAttribute('viewBox','0 0 '+PT.w+' '+PT.h);
+  $('pt').hidden=false;document.body.style.overflow='hidden';PT.tool=tool||PT.tool;
+  requestAnimationFrame(()=>{ptFit();ptUI()});
+}
+function ptClose(){$('pt').hidden=true;document.body.style.overflow=''}
+function ptFit(){const r=$('ptC').getBoundingClientRect(),k=Math.min(r.width/PT.w,r.height/PT.h)*.96;PT.V={k,x:(r.width-PT.w*k)/2,y:(r.height-PT.h*k)/2};ptView()}
+function ptView(){const V=PT.V;$('ptV').style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.k+')';ptDraw()}
+function ptZoom(f,cx,cy){const r=$('ptC').getBoundingClientRect(),V=PT.V;if(cx==null){cx=r.width/2;cy=r.height/2}const k=Math.max(.05,Math.min(8,V.k*f));const ix=(cx-V.x)/V.k,iy=(cy-V.y)/V.k;PT.V={k,x:cx-ix*k,y:cy-iy*k};ptView()}
+function ptDraw(){
+  const k=PT.V.k,u=1/k,o=[];
+  PT.rooms.forEach((r,i)=>{const d='M'+r.pts.map(p=>p.join(' ')).join('L')+'Z',c=pCent(r.pts),corr=r.t==='Corridoio';
+    o.push('<path d="'+d+'" fill="'+(corr?'rgba(110,120,135,.22)':'rgba(179,18,43,.18)')+'" stroke="'+(corr?'#56616d':'#b3122b')+'" stroke-width="'+2.5*u+'" stroke-linejoin="round"/>');
+    const t1=r.n,t2=fmt(pArea(r.pts,PT.cpp),1)+' m²',tw=Math.max(t1.length*7.4,t2.length*6.6)+16;
+    o.push('<g transform="translate('+c[0]+' '+c[1]+') scale('+u+')"><rect x="'+(-tw/2)+'" y="-20" width="'+tw+'" height="38" rx="9" fill="#fff" opacity=".94"/><text text-anchor="middle" y="-4" font-size="13" font-weight="700" fill="#17212b">'+esc(t1)+'</text><text text-anchor="middle" y="12" font-size="12" fill="#56616d">'+t2+'</text></g>')});
+  if(PT.cur.length){const c=PT.cur;o.push('<polyline points="'+c.map(p=>p.join(',')).join(' ')+'" fill="rgba(31,95,168,.12)" stroke="#1f5fa8" stroke-width="'+2.5*u+'" stroke-dasharray="'+6*u+' '+4*u+'"/>');
+    c.forEach((p,i)=>o.push('<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i?5:8)*u+'" fill="'+(i?'#1f5fa8':'#fff')+'" stroke="#1f5fa8" stroke-width="'+2.5*u+'"/>'))}
+  if(PT.cal.length){const c=PT.cal;if(c.length===2)o.push('<line x1="'+c[0][0]+'" y1="'+c[0][1]+'" x2="'+c[1][0]+'" y2="'+c[1][1]+'" stroke="#e8891c" stroke-width="'+3*u+'"/>');c.forEach(p=>o.push('<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+6*u+'" fill="#e8891c" stroke="#fff" stroke-width="'+2*u+'"/>'))}
+  if(PT.coll){const p=PT.coll;o.push('<g transform="translate('+p[0]+' '+p[1]+') scale('+u+')"><rect x="-22" y="-9" width="44" height="18" rx="5" fill="#b3122b" stroke="#fff" stroke-width="2.5"/><text text-anchor="middle" y="-16" font-size="12" font-weight="700" fill="#b3122b" stroke="#fff" stroke-width="3" paint-order="stroke">Collettore</text></g>')}
+  $('ptS').innerHTML='<g font-family="Hanken Grotesk, Helvetica, Arial, sans-serif">'+o.join('')+'</g>';
+}
+function ptUI(){
+  document.querySelectorAll('#ptTools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===PT.tool));
+  const sc=PT.cpp?'Scala attuale: <b>'+(PT.paperW&&!PT.calibrated?'1:'+PT.ratio+' dal PDF':'calibrata a mano')+'</b>.':'<b>Scala non ancora impostata.</b>';
+  let h='';
+  if(PT.tool==='scala'){
+    h='<div class="msg">'+sc+(PT.paperW?' Se il disegno non è in 1:100 cambia la scala qui sotto.':' Con una foto serve calibrare: tocca i due estremi di una quota nota e scrivi la misura.')+'</div><div class="row2">'+
+      (PT.paperW?'<div><label for="ptRatio">Scala del disegno</label><select id="ptRatio">'+[50,100,200].map(v=>'<option value="'+v+'"'+(v===PT.ratio&&!PT.calibrated?' selected':'')+'>1:'+v+'</option>').join('')+(PT.calibrated?'<option selected>calibrata</option>':'')+'</select></div>':'')+
+      (PT.cal.length===2?'<div><label for="ptCalCm">Misura della quota (cm)</label><input id="ptCalCm" type="number" inputmode="decimal" min="1" placeholder="Es. 450"></div><button class="pri" id="ptCalOk">Applica</button><button class="ghost" id="ptCalNo">Rifai</button>':'<p class="hint" style="margin:0">Calibra con una quota: tocca i due estremi sulla pianta'+(PT.cal.length?' (manca il secondo punto)':'')+'.</p>')+'</div>';
+  }else if(PT.tool==='stanze'){
+    if(PT.form){h='<div class="msg">Come si chiama questa stanza? <b>'+fmt(pArea(PT.form,PT.cpp),1)+' m²</b></div><div class="row2"><div><label for="ptN">Nome</label><input id="ptN" value="'+esc(PT.formN||'')+'"></div><div><label for="ptT">Tipo</label><select id="ptT">'+TIPI.concat('Corridoio').map(t=>'<option>'+t+'</option>').join('')+'</select></div><button class="pri" id="ptSave">Salva stanza</button><button class="ghost" id="ptCanc">Annulla</button></div>'}
+    else{h='<div class="msg">'+(PT.cpp?'':'<b>Prima imposta la scala.</b> ')+(PT.cur.length?'Continua a toccare gli angoli. Tocca il <b>primo punto</b> (bianco) per chiudere la stanza.':'Tocca gli angoli interni di una stanza, uno dopo l’altro. Trascina per spostarti, pizzica o usa +/− per lo zoom.')+'</div>'+
+      '<div class="row2">'+(PT.cur.length?'<button id="ptUndo">Annulla punto</button>':'')+(PT.cur.length>2?'<button class="pri" id="ptCloseR">Chiudi stanza</button>':'')+'</div>'+
+      (PT.rooms.length?'<div class="ptch">'+PT.rooms.map((r,i)=>'<span>'+esc(r.n)+' · '+fmt(pArea(r.pts,PT.cpp),1)+' m²<button data-rd="'+i+'" aria-label="Elimina '+esc(r.n)+'">✕</button></span>').join('')+'</div>':'')}
+  }else{
+    h='<div class="msg">Tocca sulla pianta il punto dove va il <b>collettore</b>, vicino alla parete.'+(PT.coll?' Posizionato: tocca di nuovo per spostarlo.':'')+'</div>';
+  }
+  $('ptBar').innerHTML=h;
+  if(PT.form){const t=$('ptT');t.value=PT.formT||'Camera';$('ptN').focus();$('ptN').select()}
+  ptDraw();
+}
+function ptTap(cx,cy){
+  const V=PT.V;let x=(cx-V.x)/V.k,y=(cy-V.y)/V.k;
+  if(PT.tool==='scala'){PT.cal=PT.cal.length>=2?[[x,y]]:PT.cal.concat([[x,y]]);ptUI();return}
+  if(PT.tool==='coll'){PT.coll=[x,y];ptUI();return}
+  if(PT.form)return;
+  if(!PT.cpp){toast('Imposta prima la scala.');PT.tool='scala';ptUI();return}
+  const tol=12/V.k,c=PT.cur;
+  if(c.length>2&&Math.hypot(x-c[0][0],y-c[0][1])<tol*1.4){ptCloseRoom();return}
+  // aggancio ai vertici esistenti
+  let best=null;PT.rooms.forEach(r=>r.pts.forEach(p=>{const d=Math.hypot(x-p[0],y-p[1]);if(d<tol&&(!best||d<best.d))best={d,p}}));
+  if(best){x=best.p[0];y=best.p[1]}
+  else if(c.length){const q=c[c.length-1];if(Math.abs(x-q[0])<tol)x=q[0];if(Math.abs(y-q[1])<tol)y=q[1];if(c.length>1){const f=c[0];if(Math.abs(x-f[0])<tol)x=f[0];if(Math.abs(y-f[1])<tol)y=f[1]}}
+  c.push([Math.round(x*10)/10,Math.round(y*10)/10]);ptUI();
+}
+function ptCloseRoom(){if(PT.cur.length<3)return;PT.form=PT.cur;PT.cur=[];const n=PT.rooms.length+1;PT.formN='Stanza '+n;PT.formT='Camera';ptUI()}
+function ptApply(){
+  if(PT.form){toast('Salva o annulla la stanza in corso.');return}
+  if(!PT.cpp){toast('Imposta prima la scala.');PT.tool='scala';ptUI();return}
+  if(!PT.rooms.length){toast('Ricalca almeno una stanza.');PT.tool='stanze';ptUI();return}
+  const corr=PT.rooms.filter(r=>r.t==='Corridoio'),rr=PT.rooms.filter(r=>r.t!=='Corridoio');
+  if(!rr.length){toast('Serve almeno una stanza che non sia corridoio.');return}
+  const old=S.rooms;
+  S.rooms=rr.map(r=>{const o=old.find(x=>x.n===r.n);return {n:r.n,t:r.t,m2:Math.round(pArea(r.pts,PT.cpp)*10)/10,kw:o?o.kw:'',poly:r.pts}});
+  if(corr.length){S.corr=true;S.corrM2=Math.round(corr.reduce((a,r)=>a+pArea(r.pts,PT.cpp),0)*10)/10;S.corrPoly=corr.map(r=>r.pts)}else{S.corr=false;S.corrPoly=null}
+  S.plan={w:PT.w,h:PT.h,cpp:PT.cpp,ratio:PT.ratio,paperW:PT.paperW,calibrated:!!PT.calibrated,coll:PT.coll};
+  if(PT.coll){let id=null,pts=null;S.rooms.forEach((r,i)=>{if(id==null&&pIn(PT.coll,r.poly)){id=String(i);pts=r.poly}});
+    if(id==null&&S.corrPoly)S.corrPoly.forEach(p=>{if(id==null&&pIn(PT.coll,p)){id='c';pts=p}});
+    if(id==null){let bd=1e18;S.rooms.forEach((r,i)=>{const c=pCent(r.poly),d=Math.hypot(c[0]-PT.coll[0],c[1]-PT.coll[1]);if(d<bd){bd=d;id=String(i);pts=r.poly}})}
+    S.collRoom=id;const b=pBox(pts),x=PT.coll[0],y=PT.coll[1],ds={N:y-b[1],S:b[3]-y,O:x-b[0],E:b[2]-x};S.collWall=Object.keys(ds).sort((a,c)=>ds[a]-ds[c])[0]}
+  ptClose();fill();toast('Pianta applicata: '+S.rooms.length+' stanze'+(corr.length?' + corridoio':'')+'.');go(3);
+}
+function planUI(){const on=!!(S.plan&&PLANIMG);$('planEdit').hidden=!on;$('planDel').hidden=!on;
+  $('planInfo').innerHTML=on?(planMode()?'Pianta attiva: lo schema è disegnato sulla pianta reale.':'Pianta caricata, ma alcune stanze non sono ricalcate: lo schema usa la vista semplificata.'):''}
+function ptInit(){
+  $('planFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)planLoad(f)};
+  $('planEdit').onclick=()=>{if(!PLANIMG){toast('Ricarica il file della pianta.');return}const p=S.plan;
+    Object.assign(PT,{w:p.w,h:p.h,cpp:p.cpp,ratio:p.ratio||100,paperW:p.paperW||0,calibrated:p.calibrated,coll:p.coll||null,cur:[],cal:[],form:null,
+      rooms:S.rooms.filter(r=>r.poly).map(r=>({n:r.n,t:r.t,pts:r.poly})).concat(S.corr&&S.corrPoly?S.corrPoly.map(p=>({n:'Corridoio',t:'Corridoio',pts:p})):[])});ptOpen('stanze')};
+  $('planDel').onclick=()=>{S.plan=null;S.corrPoly=null;S.rooms.forEach(r=>delete r.poly);PLANIMG='';try{localStorage.removeItem('rad.planimg')}catch(e){}fill();toast('Pianta rimossa.')};
+  $('ptX').onclick=ptClose;$('ptDone').onclick=ptApply;
+  $('ptZi').onclick=()=>ptZoom(1.4);$('ptZo').onclick=()=>ptZoom(1/1.4);$('ptZf').onclick=ptFit;
+  $('ptTools').onclick=e=>{const b=e.target.closest('[data-t]');if(b){PT.tool=b.dataset.t;ptUI()}};
+  $('ptBar').addEventListener('click',e=>{const t=e.target;
+    if(t.id==='ptUndo'){PT.cur.pop();ptUI()}
+    else if(t.id==='ptCloseR')ptCloseRoom();
+    else if(t.id==='ptCanc'){PT.form=null;ptUI()}
+    else if(t.id==='ptSave'){const n=$('ptN').value.trim()||('Stanza '+(PT.rooms.length+1));PT.rooms.push({n,t:$('ptT').value,pts:PT.form});PT.form=null;ptUI()}
+    else if(t.id==='ptCalNo'){PT.cal=[];ptUI()}
+    else if(t.id==='ptCalOk'){const cm=num($('ptCalCm').value),c=PT.cal,d=Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1]);if(cm>0&&d>0){PT.cpp=cm/d;PT.calibrated=true;PT.cal=[];toast('Scala calibrata.');PT.tool='stanze';ptUI()}else toast('Scrivi la misura in cm.')}
+    else{const d=t.closest('[data-rd]');if(d){PT.rooms.splice(+d.dataset.rd,1);ptUI()}}});
+  $('ptBar').addEventListener('change',e=>{if(e.target.id==='ptRatio'&&+e.target.value){PT.ratio=+e.target.value;PT.calibrated=false;PT.cpp=PT.paperW/PT.w*PT.ratio/10;ptUI()}});
+  $('ptBar').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='ptN'))$('ptSave').click();if(e.key==='Enter'&&e.target.id==='ptCalCm')$('ptCalOk').click()});
+  const C=$('ptC'),P2=new Map();let drag=null,pinch=null,moved=false;
+  const rel=e=>{const r=C.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  C.addEventListener('pointerdown',e=>{if(e.target.closest('.ptz'))return;C.setPointerCapture(e.pointerId);P2.set(e.pointerId,rel(e));
+    if(P2.size===1){moved=false;drag={...rel(e),vx:PT.V.x,vy:PT.V.y}}
+    else if(P2.size===2){const [a,b]=[...P2.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:PT.V.k,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,vx:PT.V.x,vy:PT.V.y};drag=null;moved=true}});
+  C.addEventListener('pointermove',e=>{if(!P2.has(e.pointerId))return;P2.set(e.pointerId,rel(e));
+    if(pinch&&P2.size>=2){const [a,b]=[...P2.values()],k=Math.max(.05,Math.min(8,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ix=(pinch.mx-pinch.vx)/pinch.k,iy=(pinch.my-pinch.vy)/pinch.k;PT.V={k,x:mx-ix*k,y:my-iy*k};ptView()}
+    else if(drag){const p=rel(e),dx=p.x-drag.x,dy=p.y-drag.y;if(Math.hypot(dx,dy)>6)moved=true;if(moved){PT.V.x=drag.vx+dx;PT.V.y=drag.vy+dy;ptView()}}});
+  const up=e=>{if(!P2.has(e.pointerId))return;const p=rel(e);P2.delete(e.pointerId);
+    if(drag&&!moved&&!pinch&&e.type==='pointerup')ptTap(p.x,p.y);
+    if(P2.size<2)pinch=null;if(P2.size===1){const q=[...P2.values()][0];drag={x:q.x,y:q.y,vx:PT.V.x,vy:PT.V.y}}else if(!P2.size)drag=null};
+  C.addEventListener('pointerup',up);C.addEventListener('pointercancel',up);
+  C.addEventListener('wheel',e=>{e.preventDefault();const p=rel(e);ptZoom(Math.exp(-e.deltaY*.0015),p.x,p.y)},{passive:false});
+  document.addEventListener('keydown',e=>{if($('pt').hidden)return;if(e.key==='Escape'){if(PT.form){PT.form=null;ptUI()}else if(PT.cur.length){PT.cur=[];ptUI()}}
+    if((e.key==='Backspace'||e.key==='z')&&PT.cur.length&&!/INPUT|SELECT/.test(e.target.tagName)){PT.cur.pop();ptUI()}});
+  window.addEventListener('resize',()=>{if(!$('pt').hidden)ptFit()});
+}
+// schema sulla pianta reale
+function drawPlan(svg,r){
+  const W=Math.max(300,svg.clientWidth||600),cs0=getComputedStyle($('out')),card=cs0.backgroundColor,ink=getComputedStyle(document.body).color;
+  const byId={};r.R.forEach(x=>byId[x.idx]=x);
+  const Q=[];S.rooms.forEach((x,i)=>{if(num(x.m2)>0)Q.push({id:String(i),n:x.n||('Stanza '+(i+1)),t:x.t,pts:x.poly})});
+  if(S.corr&&S.corrPoly)S.corrPoly.forEach((p,j)=>Q.push({id:'c',n:'Corridoio',t:'Corridoio',pts:p,part:j}));
+  const all=Q.flatMap(q=>q.pts).concat(S.plan.coll?[S.plan.coll]:[]),b=pBox(all),m=Math.max(b[2]-b[0],b[3]-b[1])*.04;
+  const bx=b[0]-m,by=b[1]-m,bw=b[2]-b[0]+2*m,bh=b[3]-b[1]+2*m;let k=W/bw,H=bh*k;if(H>640){k=640/bh;H=640}const ox=(W-bw*k)/2;H=Math.round(H);
+  svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  const X=x=>(x-bx)*k+ox,Y=y=>(y-by)*k,D=pts=>'M'+pts.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')+'Z';
+  const sel=selRoom&&Q.some(q=>q.id===selRoom)?selRoom:null;ZC={};
+  let defs='<defs><filter id="zsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#5a0a17" flood-opacity=".28"/><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".12"/></filter>',out='',selG='',labels='',hits='',ci=0;
+  const serp=(x,y,ww,hh,s,col)=>{if(ww<4||hh<4)return '';const hz=ww>=hh;let d='',n=Math.max(1,Math.floor((hz?hh:ww)/s));for(let j=0;j<n;j++){const o=(j+.5)*(hz?hh:ww)/n;if(hz){const yy=y+o,xa=j%2?x+ww:x,xb=j%2?x:x+ww;d+=(j?' L':'M')+xa.toFixed(1)+' '+yy.toFixed(1)+' L'+xb.toFixed(1)+' '+yy.toFixed(1)}else{const xx=x+o,ya=j%2?y+hh:y,yb=j%2?y:y+hh;d+=(j?' L':'M')+xx.toFixed(1)+' '+ya.toFixed(1)+' L'+xx.toFixed(1)+' '+yb.toFixed(1)}}return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.5" stroke-linejoin="round" opacity=".9"/>'};
+  const cen={};
+  Q.forEach((q,qi)=>{const info=byId[q.id];if(!info)return;const d=D(q.pts),bb=pBox(q.pts),x0=X(bb[0])+4,y0=Y(bb[1])+4,w0=(bb[2]-bb[0])*k-8,h0=(bb[3]-bb[1])*k-8;
+    defs+='<clipPath id="cp'+qi+'"><path d="'+d+'"/></clipPath>';
+    const c=q.part?1:info.c,s=info.passo===10?4.5:7,cols=[];if(!q.part){ZC[q.id]=[]}
+    let pp='';for(let j=0;j<c;j++){const col=q.part?(ZC.c&&ZC.c[0]?ZC.c[0][1]:CIRC[0]):CIRC[ci%CIRC.length];if(!q.part)ZC[q.id].push([++ci,col]);
+      if(w0>=h0){const pw=w0/c;pp+=serp(x0+j*pw+(j?2:0),y0,pw-(j?2:0),h0,s,col)}else{const ph=h0/c;pp+=serp(x0,y0+j*ph+(j?2:0),w0,ph-(j?2:0),s,col)}}
+    const tint=q.t==='Corridoio'?'rgba(120,130,145,.18)':q.t==='Bagno'?'rgba(31,122,224,.12)':'rgba(179,18,43,.08)',dim=sel&&sel!==q.id;
+    const body='<path d="'+d+'" fill="'+tint+'" stroke="'+(q.t==='Corridoio'?'#8a94a3':'#b3122b')+'" stroke-opacity=".55" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#cp'+qi+')">'+pp+'</g>';
+    if(sel===q.id)selG+='<g class="lift" filter="url(#zsh)"><path d="'+d+'" fill="'+card+'"/>'+body+'<path d="'+d+'" fill="none" stroke="#b3122b" stroke-width="2.5" stroke-linejoin="round"/></g>';
+    else out+='<g opacity="'+(dim?.22:1)+'">'+body+'</g>';
+    hits+='<path class="hit" tabindex="0" role="button" aria-pressed="'+(sel===q.id)+'" aria-label="Dettaglio '+esc(q.n)+'" data-id="'+q.id+'" d="'+d+'" fill="transparent"/>';
+    const cc=pCent(q.pts);if(!q.part)cen[q.id]=[X(cc[0]),Y(cc[1])];
+    if(!q.part&&w0>40&&h0>24){const t1=q.n,t2=fmt(info.m2,1)+' m² · '+info.c+' circ.',tw=Math.min(w0,Math.max(t1.length*6.8,t2.length*5.6)+14),cx=X(cc[0]),cy=Y(cc[1]);
+      labels+='<g opacity="'+(dim?.45:1)+'"><rect x="'+(cx-tw/2)+'" y="'+(cy-17)+'" width="'+tw+'" height="32" rx="8" fill="'+card+'" opacity=".93"/><text x="'+cx+'" y="'+(cy-3)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+ink+'">'+esc(t1.length*6.8>tw?t1.slice(0,Math.max(3,Math.floor(tw/6.8)-1))+'…':t1)+'</text><text x="'+cx+'" y="'+(cy+10)+'" text-anchor="middle" font-size="9.5" fill="'+ink+'" opacity=".75">'+(t2.length*5.6>tw?fmt(info.m2,0)+' m²':t2)+'</text></g>'}});
+  // collettore
+  let cp=S.plan.coll?[X(S.plan.coll[0]),Y(S.plan.coll[1])]:(cen[S.collRoom]||Object.values(cen)[0]);
+  let add='';Object.keys(cen).forEach(id=>{if(id===S.collRoom&&S.plan.coll)return;const t=cen[id];[[-2,'#e0435c',''],[2,'#1f7ae0','4 3']].forEach(([o,col,da])=>{add+='<path d="M'+(cp[0]+o)+' '+cp[1]+' L'+(cp[0]+o)+' '+(t[1]+o)+' L'+t[0]+' '+(t[1]+o)+'" fill="none" stroke="'+col+'" stroke-width="1.3" stroke-dasharray="'+da+'" opacity=".85"/>'})});
+  const vie=r.vie[0]||0,tx=Math.min(W-118,Math.max(4,cp[0]-56));
+  const coll='<rect x="'+(cp[0]-17)+'" y="'+(cp[1]-6)+'" width="34" height="12" rx="3" fill="#b3122b" stroke="'+card+'" stroke-width="2"/><g><rect x="'+tx+'" y="'+(cp[1]+12)+'" width="112" height="20" rx="10" fill="#b3122b"/><text x="'+(tx+56)+'" y="'+(cp[1]+26)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Collettore '+vie+' vie'+(r.nColl>1?' ×'+r.nColl:'')+'</text></g>';
+  defs+='<clipPath id="vbx"><rect width="'+W+'" height="'+H+'" rx="16"/></clipPath>';
+  const img='<image clip-path="url(#vbx)" href="'+PLANIMG+'" x="'+X(0)+'" y="'+Y(0)+'" width="'+S.plan.w*k+'" height="'+S.plan.h*k+'" preserveAspectRatio="none" opacity=".28"/>';
+  svg.innerHTML=defs+'</defs><g font-family="Hanken Grotesk, Helvetica, Arial, sans-serif"><rect width="'+W+'" height="'+H+'" rx="16" fill="#fff"/>'+img+out+add+selG+labels+coll+hits+'</g>';
+  zona(r);
+}
+
 function fill(){
   $('pNome').value=S.nome||'';$('pCliente').value=S.cliente||'';$('spess').value=S.spess;$('kw').value=S.kw;$('perRoom').checked=!!S.perRoom;$('corr').checked=!!S.corr;$('corrM2').value=S.corrM2;
-  roomsUI();render();
+  roomsUI();render();planUI();
 }
 function start(d){
   S=(d&&d.rooms)?d:ls.get('rad.current',null)||JSON.parse(JSON.stringify(SAMPLE));
