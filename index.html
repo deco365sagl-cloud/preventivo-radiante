@@ -45,6 +45,15 @@ button.ghost{border:0;background:transparent;color:var(--blue);padding:0 6px}
 .seg button{flex:1;border:0;background:transparent}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.zona{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.zona.on{border-color:var(--red);box-shadow:0 0 0 3px var(--redbg)}
+.zona .zh{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.zona .zh b{font-size:17px}.zona .tp{font-size:12px;background:var(--soft);border-radius:999px;padding:3px 10px;margin-left:8px;color:var(--mute)}
+.zona .zg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+.zona .zg div{background:var(--soft);border-radius:10px;padding:8px 10px}.zona .zg b{display:block;font-size:16px}.zona .zg span{font-size:12px;color:var(--mute)}
+.zona .cc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.zona .cc span{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px}.zona .cc i{width:12px;height:12px;border-radius:50%;display:inline-block}
+#schema .hit{cursor:pointer;outline:none}#schema .hit:focus-visible{stroke:var(--blue);stroke-width:3}
+#circ tbody tr{cursor:pointer}#circ tbody tr.sel td{background:var(--redbg)}
 .note{border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
 .note.spider{background:var(--redbg)}
 .note.warn{background:var(--warnbg);color:var(--warn)}
@@ -127,6 +136,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <h3>Schema dell'impianto</h3>
 <svg id="schema" width="100%" height="300" role="img" aria-label="Schema dell'abitazione con circuiti e collettore" style="display:block"></svg>
 <p class="hint" style="display:flex;flex-wrap:wrap;gap:6px 16px"><span><b style="color:#e0435c">━</b> mandata</span><span><b style="color:#1f7ae0">┅</b> ritorno</span><span><b style="color:#b3122b">▬</b> collettore</span><span>ogni colore nelle stanze è un circuito</span></p>
+<div id="zona" class="zona" aria-live="polite"></div>
 </section>
 
 <section>
@@ -153,7 +163,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <p class="hint">Stima indicativa: codici articolo da verificare, quantità da confermare con il progetto esecutivo.</p>
 </section>
 </main>
-<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.3</p>
+<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.4</p>
 <div id="toast" role="status"></div>
 
 <script>
@@ -194,7 +204,7 @@ function calc(s,P){
     const tubo=tIn+c*2*d;
     if(q>P.maxW)over.push(r.n+' ('+fmt(q)+' W/m²)');
     if(tubo/c>Lmax)warns.push(r.n+': circuiti oltre '+Lmax+' m, avvicinare il collettore.');
-    return {idx:r.idx,n:r.n,m2:r.m2,passo,q,c,tubo,perim:4*Math.sqrt(r.m2)};
+    return {idx:r.idx,n:r.n,t:r.t,m2:r.m2,ar,W,d,passo,q,c,tubo,perim:4*Math.sqrt(r.m2)};
   });
   if(over.length)warns.push('Oltre la resa massima di '+P.maxW+' W/m²: '+over.join(', ')+'. Valutare un\u2019integrazione.');
   const circ=R.reduce((a,r)=>a+r.c,0), tubo=R.reduce((a,r)=>a+r.tubo,0), perim=R.reduce((a,r)=>a+r.perim,0);
@@ -259,7 +269,7 @@ function render(){
     const ph=photo(b.code);return '<tr><td><div style="display:flex;gap:10px;align-items:center">'+(ph?'<img src="'+ph+'" alt="" width="48" height="48" loading="lazy" style="flex:none;border-radius:8px;background:#fff;border:1px solid var(--line)">':'')+'<div>'+esc(b.d)+'<small>'+esc(b.code==='—'?'codice da catalogo':b.code)+'</small></div></div></td><td class="n">'+fmt(b.q)+' '+esc(b.u)+'</td><td class="n"><input aria-label="Prezzo unitario '+esc(b.d)+'" data-k="'+esc(key)+'" id="pr'+i+'" inputmode="decimal" value="'+(prices[key]??'')+'"></td><td class="n">'+(p?fmt(t,2):'')+'</td></tr>'}).join('');
   const net=tot*(1-sc/100);
   $('bom').tFoot.innerHTML='<tr><td>Totale'+(sc?' (sconto '+fmt(sc)+'%)':'')+'</td><td></td><td></td><td class="n">'+(tot?val+' '+fmt(net,2):val+' —')+'</td></tr>';
-  $('circ').tBodies[0].innerHTML=r.R.map(x=>'<tr><td>'+esc(x.n)+'</td><td class="n">'+fmt(x.m2,1)+'</td><td class="n">'+x.passo+' cm</td><td class="n">'+(x.q?fmt(x.q):'–')+'</td><td class="n">'+x.c+'</td><td class="n">'+fmt(x.tubo)+' m</td></tr>').join('');
+  $('circ').tBodies[0].innerHTML=r.R.map(x=>'<tr data-id="'+x.idx+'"><td>'+esc(x.n)+'</td><td class="n">'+fmt(x.m2,1)+'</td><td class="n">'+x.passo+' cm</td><td class="n">'+(x.q?fmt(x.q):'–')+'</td><td class="n">'+x.c+'</td><td class="n">'+fmt(x.tubo)+' m</td></tr>').join('');
   last=r;last.tot=tot;last.net=net;
   drawSchema();
   }
@@ -291,7 +301,7 @@ function drawSchema(){
   const place=(arr,y,rh)=>{const sum=arr.reduce((s,x)=>s+x.m2,0);let x=x0;arr.forEach((q,i)=>{const ww=i===arr.length-1?x0+w-x:Math.round(w*q.m2/sum);R[q.id]=Object.assign({x,y,w:ww,h:rh,top:y===y0},q);x+=ww})};
   place(top,y0,th);if(S.corr)R.c={id:'c',n:'Corridoio',m2:num(S.corrM2),t:'Corridoio',x:x0,y:y0+th,w,h:ch};
   if(bot.length)place(bot,y0+th+ch,h-th-ch);
-  let out='',pipes='',labels='',ci=0;
+  let out='',pipes='',labels='',hits='',ci=0;const sel=selRoom&&R[selRoom]?selRoom:null;ZC={};
   const serp=(x,y,ww,hh,s,col)=>{if(ww<10||hh<10)return '';const horiz=ww>=hh;let d='',n=Math.max(1,Math.floor((horiz?hh:ww)/s));
     for(let k=0;k<n;k++){const o=(k+0.5)*(horiz?hh:ww)/n;if(horiz){const yy=y+o,xa=k%2?x+ww:x,xb=k%2?x:x+ww;d+=(k?' L':'M')+xa+' '+yy+' L'+xb+' '+yy}else{const xx=x+o,ya=k%2?y+hh:y,yb=k%2?y:y+hh;d+=(k?' L':'M')+xx+' '+ya+' L'+xx+' '+yb}}
     return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>'};
@@ -299,13 +309,19 @@ function drawSchema(){
     const isC=q.id==='c',bath=q.t==='Bagno';
     out+='<rect x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" fill="'+(isC?'rgba(140,140,140,.10)':bath?'rgba(31,122,224,.08)':'rgba(179,18,43,.04)')+'" stroke="'+ink+'" stroke-width="2"/>';
     const info=byId[q.id];if(!info)return;
+    const dim=sel&&sel!==q.id;let pp='';ZC[q.id]=[];
+    hits+='<rect class="hit" tabindex="0" role="button" aria-pressed="'+(sel===q.id)+'" aria-label="Dettaglio '+esc(q.n)+'" data-id="'+q.id+'" x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" fill="transparent"/>';
     const m=isC?5:9,ix=q.x+m,iy=q.y+m,iw=q.w-2*m,ih=q.h-2*m,c=info.c,s=info.passo===10?5:7.5,alongW=iw>=ih;
-    for(let k=0;k<c;k++){const col=CIRC[ci++%CIRC.length];
-      if(alongW){const pw=iw/c;pipes+=serp(ix+k*pw+(k?3:0),iy,pw-(k?3:0),ih,s,col)}else{const ph=ih/c;pipes+=serp(ix,iy+k*ph+(k?3:0),iw,ph-(k?3:0),s,col)}}
-    if(isC){const ct='Corridoio · '+fmt(q.m2,1)+' m²',cw2=ct.length*6.2+16;labels+='<g><rect x="'+(q.x+8)+'" y="'+(q.y+q.h/2-9)+'" width="'+cw2+'" height="18" rx="9" fill="'+card+'" opacity=".95"/><text x="'+(q.x+16)+'" y="'+(q.y+q.h/2+4)+'" font-size="11" font-weight="600" fill="'+ink+'">'+ct+'</text></g>';return}
+    for(let k=0;k<c;k++){const col=CIRC[ci%CIRC.length];ZC[q.id].push([++ci,col]);
+      if(alongW){const pw=iw/c;pp+=serp(ix+k*pw+(k?3:0),iy,pw-(k?3:0),ih,s,col)}else{const ph=ih/c;pp+=serp(ix,iy+k*ph+(k?3:0),iw,ph-(k?3:0),s,col)}}
+    pipes+='<g opacity="'+(dim?.15:1)+'">'+pp+'</g>';
+    if(sel===q.id)out+='<rect x="'+(q.x+2)+'" y="'+(q.y+2)+'" width="'+(q.w-4)+'" height="'+(q.h-4)+'" fill="rgba(179,18,43,.10)" stroke="#b3122b" stroke-width="4" rx="3"/>';
+    const lo=labels.length;
+    if(isC){const ct='Corridoio · '+fmt(q.m2,1)+' m²',cw2=ct.length*6.2+16;labels+=(dim?'<g opacity=".45">':'<g>')+'<g><rect x="'+(q.x+8)+'" y="'+(q.y+q.h/2-9)+'" width="'+cw2+'" height="18" rx="9" fill="'+card+'" opacity=".95"/><text x="'+(q.x+16)+'" y="'+(q.y+q.h/2+4)+'" font-size="11" font-weight="600" fill="'+ink+'">'+ct+'</text></g></g>';return}
     if(q.w>60&&q.h>44){const mx=q.w-16,opts=[fmt(q.m2,1)+' m² · '+c+' circ. · p '+info.passo,fmt(q.m2,1)+' m² · '+c+' circ.',fmt(q.m2,0)+' m² · '+c+'c',fmt(q.m2,0)+' m²'],t2=opts.find(t=>t.length*5.9+14<=mx)||opts[3],tw=Math.min(mx,Math.max(q.n.length*7.2,t2.length*5.9)+14);
       labels+='<g><rect x="'+(q.x+8)+'" y="'+(q.y+8)+'" width="'+tw+'" height="36" rx="8" fill="'+card+'" opacity=".93"/><text x="'+(q.x+15)+'" y="'+(q.y+23)+'" font-size="12.5" font-weight="700" fill="'+ink+'">'+esc(q.n.length*7.2>tw-10?q.n.slice(0,Math.max(3,Math.floor((tw-18)/7.2)))+'…':q.n)+'</text><text x="'+(q.x+15)+'" y="'+(q.y+37)+'" font-size="10.5" fill="'+ink+'" opacity=".75">'+t2+'</text></g>'}
     else if(q.w>36)labels+='<text x="'+(q.x+5)+'" y="'+(q.y+14)+'" font-size="10" font-weight="700" fill="'+ink+'">'+esc(q.n.slice(0,Math.floor(q.w/7)))+'</text>';
+    if(dim)labels=labels.slice(0,lo)+'<g opacity=".45">'+labels.slice(lo)+'</g>';
   });
   // collettore e adduzioni
   const cr=R[S.collRoom]||Object.values(R)[0],wall=S.collWall,cw=34,chh=12;
@@ -321,8 +337,21 @@ function drawSchema(){
   const coll='<g><rect x="'+(cx-(vert?chh:cw)/2)+'" y="'+(cy-(vert?cw:chh)/2)+'" width="'+(vert?chh:cw)+'" height="'+(vert?cw:chh)+'" rx="3" fill="#b3122b" stroke="'+card+'" stroke-width="2"/></g>';
   const tag='<g><rect x="'+Math.min(W-118,Math.max(4,cx-56))+'" y="'+(cy+(wall==='S'?-36:14))+'" width="112" height="20" rx="10" fill="#b3122b"/><text x="'+(Math.min(W-118,Math.max(4,cx-56))+56)+'" y="'+(cy+(wall==='S'?-22:28))+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Collettore '+vie+' vie'+(r.nColl>1?' ×'+r.nColl:'')+'</text></g>';
   const outer='<rect x="'+(x0-2)+'" y="'+(y0-2)+'" width="'+(w+4)+'" height="'+(h+4)+'" rx="6" fill="none" stroke="'+ink+'" stroke-width="5"/>';
-  svg.innerHTML='<g font-family="Hanken Grotesk, Helvetica, Arial, sans-serif">'+out+pipes+add+outer+labels+coll+tag+'</g>';
+  svg.innerHTML='<g font-family="Hanken Grotesk, Helvetica, Arial, sans-serif">'+out+pipes+add+outer+labels+coll+tag+hits+'</g>';
+  zona(r);
 }
+let selRoom=null,ZC={};
+function pick(id){selRoom=selRoom===id?null:id;drawSchema()}
+function zona(r){const z=$('zona'),x=selRoom&&r.R.find(q=>q.idx===selRoom);
+  [...$('circ').tBodies[0].rows].forEach((tr,i)=>tr.classList.toggle('sel',!!x&&r.R[i]===x));
+  if(!x){z.className='zona';z.innerHTML='<span class="hint" style="margin:0">Tocca una stanza nello schema (o nella tabella dei circuiti) per vederne il dettaglio.</span>';return}
+  const cs=ZC[x.idx]||[],lc=x.tubo/x.c,cl=S.collRoom===x.idx?'nella stanza':'a ~'+fmt(x.d)+' m';
+  z.className='zona on';
+  z.innerHTML='<div class="zh"><div><b>'+esc(x.n)+'</b><span class="tp">'+esc(x.t||'')+'</span></div><button class="ghost" id="zClose" aria-label="Chiudi dettaglio">✕</button></div>'+
+  '<div class="zg">'+[[fmt(x.m2,1)+' m²','superficie lorda'],[fmt(x.ar,1)+' m²','superficie utile'],[x.W?fmt(x.W)+' W':'–','potenza'],[x.q?fmt(x.q)+' W/m²':'–','resa richiesta'],['passo '+x.passo,'cm, '+(x.passo===P.passoAlto?'fitto':'base')],[x.c,x.c===1?'circuito':'circuiti'],[fmt(x.tubo)+' m','tubo totale'],['~'+fmt(lc)+' m','per circuito'],[cl,'collettore']].map(k=>'<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div>'+
+  '<div class="cc">'+cs.map(c=>'<span><i style="background:'+c[1]+'"></i>Circuito '+c[0]+' · ~'+fmt(lc)+' m</span>').join('')+'</div>'+
+  (lc>(r.sys==='slim'?P.LmaxSlim:P.LmaxStd)?'<div class="note warn">Circuiti oltre la lunghezza massima: avvicinare il collettore.</div>':'');
+  $('zClose').onclick=()=>pick(selRoom)}
 function svgPng(){return new Promise(ok=>{try{const svg=$('schema'),W=+svg.getAttribute('viewBox').split(' ')[2],H=+svg.getAttribute('viewBox').split(' ')[3];
   let xml=new XMLSerializer().serializeToString(svg);if(!/xmlns=/.test(xml))xml=xml.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');xml=xml.replace('width="100%"','width="'+W+'"');
   const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);ok({d:c.toDataURL('image/jpeg',0.9),W,H})};
@@ -346,7 +375,7 @@ async function pdf(){
   try{
     if(!window.jspdf){toast('Preparo il PDF…');await loadLib('jspdf.umd.min.js','jspdf@2.5.1');await loadLib('jspdf.plugin.autotable.min.js','jspdf-autotable@3.8.2')}
     const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),r=last,val=$('valuta').value;
-    const logo=await imgData('img/logo-giacomini.png'),sch=await svgPng();
+    const logo=await imgData('img/logo-giacomini.png'),sch=await (async()=>{const k=selRoom;selRoom=null;drawSchema();const d=await svgPng();selRoom=k;drawSchema();return d})();
     const phs={};for(const b of r.B){const u=photo(b.code);if(u&&!(u in phs))phs[u]=await imgData(u)}
     if(logo)doc.addImage(logo,'PNG',14,10,55,11);
     doc.setTextColor(179,18,43);doc.setFontSize(16);doc.text('Preventivo di massima',196,15,{align:'right'});
@@ -395,6 +424,9 @@ function bind(){
   $('saved').addEventListener('click',e=>{const b=e.target.closest('[data-load]');if(!b)return;const all=ls.get('rad.projects',{});if(all[b.dataset.load]){S=all[b.dataset.load];fill()}});
   $('bNew').onclick=()=>{S={nome:'',cliente:'',reno:false,spess:50,kw:'',perRoom:false,corr:true,corrM2:8,collRoom:'c',collWall:'N',rooms:[{n:'Soggiorno',t:'Soggiorno',m2:25,kw:''},{n:'Camera',t:'Camera',m2:14,kw:''},{n:'Bagno',t:'Bagno',m2:6,kw:''}]};fill()};
   new ResizeObserver(drawSchema).observe($('schema'));
+  $('schema').addEventListener('click',e=>{const h=e.target.closest('.hit');if(h)pick(h.dataset.id);else if(selRoom)pick(selRoom)});
+  $('schema').addEventListener('keydown',e=>{const h=e.target.closest('.hit');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(h.dataset.id);setTimeout(()=>{const n=$('schema').querySelector('.hit[data-id="'+h.dataset.id+'"]');n&&n.focus()})}});
+  $('circ').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){pick(tr.dataset.id);$('schema').scrollIntoView({behavior:'smooth',block:'center'})}});
 }
 function fill(){
   $('pNome').value=S.nome||'';$('pCliente').value=S.cliente||'';$('spess').value=S.spess;$('kw').value=S.kw;$('perRoom').checked=!!S.perRoom;$('corr').checked=!!S.corr;$('corrM2').value=S.corrM2;
