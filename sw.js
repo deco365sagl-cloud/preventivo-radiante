@@ -1,5 +1,5 @@
 // Cache per uso offline. Cambiare VERSION a ogni rilascio.
-const VERSION = 'v0.1.0';
+const VERSION = 'v0.2.0';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

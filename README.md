@@ -23,10 +23,13 @@ A ogni rilascio aggiornare `VERSION` in `sw.js`.
 - Ristrutturazione: Spider Standard R979SY101 da 45 mm disponibili, altrimenti Spider Slim R979SY005
 
 Tutti i parametri sono modificabili nell'app ("Parametri tecnici").
-I codici articolo vengono dal catalogo Giacomini Svizzera 2026 (cap. 1) e dal folder Spider, da verificare.
+Codici e confezioni dal catalogo Giacomini Svizzera 2026/27:
+collettori R553FZY002–012 (1"×B.18), cassette R500Y221–224, pannelli R979TGY003 (conf. 11,20 m²),
+Spider R979SY101 (13,44 m²) e R979SY005 (15,84 m²), tubo R996TY552/533/554 (17×2, rotoli 600/240/100 m),
+tubo R978Y175/172 (12×1,5), adattatori R179MX034 e R179X055, striscia K369AY021, testa R473X221.
+Il catalogo non contiene prezzi: si importano nell'app da un listino CSV (codice;prezzo).
 
 ## Prossimi passi
 
-1. Listino prezzi importabile (CSV/Excel)
 2. Lettura planimetria DWG/PDF
 3. Piano di posa dal DWG
