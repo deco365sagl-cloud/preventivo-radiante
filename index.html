@@ -87,83 +87,159 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .saved button{font-size:14px;min-height:36px}
 .foot{font-size:13px;color:var(--mute);padding:0 16px 24px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tfoot tr{border:0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v0.5 fasi + grafica */
+:root{--bg:light-dark(#f3f4f7,#0e1216);--card:light-dark(#fff,#171d24);--soft:light-dark(#f3f5f8,#212932);--line:light-dark(#e4e7ec,#2a333d);--sh:0 1px 2px rgba(16,24,40,.05),0 6px 24px rgba(16,24,40,.06)}
+body{font-size:16px}
+header{background:linear-gradient(120deg,#9e0f25,#c8162f 60%,#d8273f);padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+header .hd{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap}
+header .logo{width:150px;height:auto;display:block}
+header .ttl{flex:1;min-width:180px;border-left:1px solid #ffffff55;padding-left:20px}
+header h1{font-size:22px;letter-spacing:0;margin:0}
+header .ttl p{margin:0;font-size:14px;opacity:.85}
+.hb{color:#fff;border:1.5px solid #ffffffaa;background:transparent;border-radius:999px;min-height:40px}
+.hb.w{background:#fff;color:#b3122b;border-color:#fff}
+@media(max-width:600px){header .ttl{border:0;padding:0;flex-basis:100%;order:3}header .logo{width:120px}.proj{margin-left:auto}.hb{min-height:36px;font-size:14px;padding:0 12px}}
+.stepper{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.stepper .wrap{padding:10px 16px 0}
+.stepper ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stepper button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px 10px;border-radius:12px;color:var(--mute);font-weight:600;font-size:14px;min-height:44px}
+.stepper button:focus-visible{outline:3px solid var(--blue)}
+.stepper i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--soft);color:var(--mute);border:2px solid var(--line);transition:.2s}
+.stepper li.done i{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.stepper li.done i::after{content:"✓"}.stepper li.done i{font-size:0}.stepper li.done i::after{font-size:14px}
+.stepper li.cur button{color:var(--ink)}.stepper li.cur i{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 4px var(--redbg)}
+.stepper .bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}.stepper .bar b{display:block;height:100%;background:var(--red);width:25%;transition:width .3s}
+@media(max-width:700px){.stepper button{flex-direction:column;gap:4px;font-size:11.5px;text-align:center;padding:4px 2px 8px}.stepper li:not(.cur) span{opacity:.8}}
+main.lay{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 16px 40px;align-items:start}
+@media(min-width:1000px){main.lay{grid-template-columns:minmax(0,1fr) 300px}.sum{position:sticky;top:96px}}
+.flow{display:grid;gap:16px}
+section.step{background:var(--card);border-radius:20px;padding:22px;box-shadow:var(--sh);border:1px solid var(--line);animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sh{margin-bottom:6px}
+.kick{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red);background:var(--redbg);padding:3px 10px;border-radius:999px}
+.sh h2{font-size:26px;margin:10px 0 4px;letter-spacing:-.01em}
+.sh p{margin:0;color:var(--mute)}
+.blk{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.blk h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:10px}
+.blk h3 em{font-style:normal;width:24px;height:24px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--mute);text-transform:uppercase}
+h3.sub{font-size:16px;margin:22px 0 10px}
+input,select{border-radius:12px;background:var(--soft);border-color:transparent;height:46px;transition:border-color .15s,background .15s}
+input:hover,select:hover{border-color:var(--line)}
+input:focus,select:focus{background:var(--card);border-color:var(--red);outline:none;box-shadow:0 0 0 4px var(--redbg)}
+button{border-radius:12px;border-color:var(--line)}
+button.pri{box-shadow:0 4px 14px rgba(179,18,43,.25)}
+.seg{border-radius:14px}.seg button{border-radius:10px;min-height:46px}
+.room{border-top:0;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.room input,.room select{background:var(--card)}
+.kpi div{border-radius:14px;background:var(--soft)}
+.kpi b{font-size:30px;color:var(--red)}
+.nav{display:flex;justify-content:space-between;gap:10px;position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:10}
+.nav button{min-height:50px;padding:0 22px;border-radius:999px;font-size:16px}
+.nav #bNext{margin-left:auto}
+.nav .sm{display:none}@media(max-width:600px){.nav .lg{display:none}.nav .sm{display:inline}.nav button{flex:1}}
+main.lay.s4{grid-template-columns:minmax(0,1fr)}
+.sum{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--sh);border:1px solid var(--line)}
+.sum h4{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.sum dl{margin:0;display:grid;gap:8px}
+.sum dl div{display:flex;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:15px}
+.sum dt{color:var(--mute)}.sum dd{margin:0;font-weight:700;text-align:right}
+.sum .go{margin-top:14px;width:100%}
+@media(max-width:999px){.sum{order:-1;padding:12px 14px;border-radius:16px}.sum h4,.sum .go{display:none}.sum dl{grid-template-columns:repeat(5,auto);gap:4px 12px;overflow-x:auto}.sum dd{font-size:14px!important}.sum dl div{display:block;border:0;padding:0;white-space:nowrap}.sum dt{font-size:11px}.sum dd{text-align:left;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<div><img src="img/logo-giacomini-bianco.png" alt="Giacomini" width="220" height="44" style="display:block;width:220px;height:auto;margin-bottom:14px"><h1>Preventivo radiante</h1><p>Inserisci stanze, metri quadri e collettore: circuiti, collettori e distinta materiali Giacomini si calcolano subito.</p></div>
-<div class="proj"><button id="bNew" style="color:#fff;border-color:#fff;background:transparent">Nuovo</button><button id="bSave" style="color:#b3122b;border-color:#fff;background:#fff">Salva progetto</button></div>
+<header><div class="wrap hd">
+<img src="img/logo-giacomini-bianco.png" alt="Giacomini" width="170" height="34" class="logo">
+<div class="ttl"><h1>Preventivo radiante</h1><p>Pavimento radiante · preventivo di massima in 4 fasi</p></div>
+<div class="proj"><button id="bNew" class="hb">Nuovo</button><button id="bSave" class="hb w">Salva progetto</button></div>
 </div></header>
 
-<main class="wrap">
-<div style="display:grid;gap:16px">
-<section>
-<h2>Progetto</h2>
+<nav class="stepper" aria-label="Fasi del preventivo"><div class="wrap"><ol id="steps">
+<li><button data-go="1"><i>1</i><span>Progetto</span></button></li>
+<li><button data-go="2"><i>2</i><span>Stanze e potenza</span></button></li>
+<li><button data-go="3"><i>3</i><span>Collettore e schema</span></button></li>
+<li><button data-go="4"><i>4</i><span>Preventivo</span></button></li>
+</ol><div class="bar"><b id="barFill"></b></div></div></nav>
+
+<main class="wrap lay">
+<div class="flow">
+
+<section class="step" data-step="1">
+<div class="sh"><span class="kick">Fase 1 di 4</span><h2>Progetto</h2><p>Dai un nome al lavoro e scegli il tipo di intervento.</p></div>
+<div class="blk"><h3><em>a</em> Dati del progetto</h3>
 <div class="row">
 <div><label for="pNome">Nome progetto</label><input id="pNome" placeholder="Es. Villa Rossi, piano terra"></div>
 <div><label for="pCliente">Cliente</label><input id="pCliente" placeholder="Nome del cliente"></div>
 </div>
-<div class="saved" id="saved"></div>
-<h3>Tipo di intervento</h3>
+<div class="saved" id="saved"></div></div>
+<div class="blk"><h3><em>b</em> Tipo di intervento</h3>
 <div class="seg" role="group" aria-label="Tipo di intervento"><button id="tNew" aria-pressed="true">Nuova costruzione</button><button id="tReno" aria-pressed="false">Ristrutturazione</button></div>
 <div id="renoBox" hidden>
 <div class="note spider"><b>Proposta: sistema Giacomini Spider.</b> Griglia ribassata a bassa inerzia, per chi ha poco spessore.
 <div style="margin-top:10px;max-width:260px"><label for="spess">Spessore disponibile per l'impianto (mm)</label><input id="spess" type="number" inputmode="numeric" min="20" step="1" value="50"></div>
 <p class="hint" id="spiderTxt" style="color:inherit"></p></div>
-</div>
-<h3>Potenza termica richiesta</h3>
+</div></div>
+</section>
+
+<section class="step" data-step="2" hidden>
+<div class="sh"><span class="kick">Fase 2 di 4</span><h2>Stanze e potenza</h2><p>Inserisci la potenza richiesta, poi ogni stanza con i suoi m².</p></div>
+<div class="blk"><h3><em>a</em> Potenza termica richiesta</h3>
 <div class="row">
 <div><label for="kw">Totale (kW)</label><input id="kw" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Es. 6,5"></div>
 <div style="display:flex;align-items:end"><label class="chk" style="margin:0 0 10px"><input type="checkbox" id="perRoom"> Per singola stanza</label></div>
 </div>
-<p class="hint" id="kwHint"></p>
-</section>
-
-<section>
-<h2>Stanze</h2>
+<p class="hint" id="kwHint"></p></div>
+<div class="blk"><h3><em>b</em> Stanze</h3>
 <div id="rooms"></div>
 <button class="ghost" id="addRoom">+ Aggiungi stanza</button>
 <div style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px" class="row">
 <label class="chk" style="margin:0"><input type="checkbox" id="corr" checked> C'è un corridoio</label>
 <div id="corrM2Box"><label for="corrM2">Corridoio (m²)</label><input id="corrM2" type="number" inputmode="decimal" min="1" step="0.5" value="9"></div>
-</div>
-<h3>Collettore</h3>
+</div></div>
+</section>
+
+<section class="step" data-step="3" hidden>
+<div class="sh"><span class="kick">Fase 3 di 4</span><h2>Collettore e schema</h2><p>Indica dove va il collettore. Tocca una stanza nello schema per vederne il dettaglio.</p></div>
+<div class="blk"><h3><em>a</em> Posizione del collettore</h3>
 <div class="row">
 <div><label for="collRoom">In quale stanza</label><select id="collRoom"></select></div>
 <div><label for="collWall">Su quale parete</label><select id="collWall"><option value="N">Nord</option><option value="E">Est</option><option value="S">Sud</option><option value="O">Ovest</option></select></div>
-</div>
-<h3>Schema dell'impianto</h3>
+</div></div>
+<div class="blk"><h3><em>b</em> Schema dell'impianto</h3>
 <svg id="schema" width="100%" height="300" role="img" aria-label="Schema dell'abitazione con circuiti e collettore" style="display:block"></svg>
 <p class="hint" style="display:flex;flex-wrap:wrap;gap:6px 16px"><span><b style="color:#e0435c">━</b> mandata</span><span><b style="color:#1f7ae0">┅</b> ritorno</span><span><b style="color:#b3122b">▬</b> collettore</span><span>ogni colore nelle stanze è un circuito</span></p>
-<div id="zona" class="zona" aria-live="polite"></div>
+<div id="zona" class="zona" aria-live="polite"></div></div>
 </section>
 
-<section>
-<details id="parDet"><summary>Parametri tecnici</summary>
-<p class="hint">Valori di base, da confermare con l'ufficio tecnico Giacomini. Restano salvati su questo dispositivo.</p>
-<div class="par" id="par"></div>
-<div class="btns"><button id="parReset">Ripristina valori</button></div>
-</details>
-</section>
-</div>
-
-<section id="out">
-<h2 id="outTitle">Preventivo di massima</h2>
+<section class="step" id="out" data-step="4" hidden>
+<div class="sh"><span class="kick">Fase 4 di 4</span><h2 id="outTitle">Preventivo di massima</h2><p>Controlla la distinta, aggiungi i prezzi e scarica il PDF.</p></div>
 <div class="kpi" id="kpi"></div>
 <div id="warns"></div>
-<h3>Distinta materiali</h3>
+<h3 class="sub">Distinta materiali</h3>
 <div class="scroll"><table class="stack" id="bom"><thead><tr><th>Articolo</th><th class="n">Q.tà</th><th class="n">Prezzo un.</th><th class="n">Totale</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 <div class="row" style="margin-top:10px;max-width:360px"><div><label for="sconto">Sconto (%)</label><input id="sconto" type="number" inputmode="decimal" min="0" max="100" step="1" value="0"></div><div><label for="valuta">Valuta</label><select id="valuta"><option>CHF</option><option>EUR</option></select></div></div>
 <p class="hint">Prezzi unitari: inseriscili a mano o importa il listino (file CSV o testo con codice e prezzo per riga). Restano salvati su questo dispositivo.</p>
 <div class="btns" style="margin-top:6px"><label for="listino" style="margin:0"><span class="ghost" style="display:inline-flex;align-items:center;min-height:44px;color:var(--blue);cursor:pointer">Importa listino…</span></label><input id="listino" type="file" accept=".csv,.txt,text/csv,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"><button class="ghost" id="clrPrices">Azzera prezzi</button></div>
-<h3>Circuiti per stanza</h3>
+<h3 class="sub">Circuiti per stanza</h3>
 <div class="scroll"><table class="stack" id="circ"><thead><tr><th>Stanza</th><th class="n">m²</th><th class="n">Passo</th><th class="n">W/m²</th><th class="n">Circuiti</th><th class="n">Tubo</th></tr></thead><tbody></tbody></table></div>
 <div class="btns"><button class="pri" id="bPdf">Scarica PDF</button><button id="bCsv">Scarica CSV</button><button id="bCopy">Copia distinta</button></div>
 <p class="hint">Stima indicativa: codici articolo da verificare, quantità da confermare con il progetto esecutivo.</p>
+
+<div class="blk"><details id="parDet"><summary>Parametri tecnici</summary>
+<p class="hint">Valori di base, da confermare con l'ufficio tecnico Giacomini. Restano salvati su questo dispositivo.</p>
+<div class="par" id="par"></div>
+<div class="btns"><button id="parReset">Ripristina valori</button></div>
+</details></div>
 </section>
+
+<div class="nav" id="nav"><button id="bPrev">← Indietro</button><button class="pri" id="bNext">Avanti</button></div>
+</div>
+
+<aside class="sum" id="sum" aria-label="Riepilogo"></aside>
 </main>
-<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.4</p>
+<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.5</p>
 <div id="toast" role="status"></div>
 
 <script>
@@ -271,7 +347,7 @@ function render(){
   $('bom').tFoot.innerHTML='<tr><td>Totale'+(sc?' (sconto '+fmt(sc)+'%)':'')+'</td><td></td><td></td><td class="n">'+(tot?val+' '+fmt(net,2):val+' —')+'</td></tr>';
   $('circ').tBodies[0].innerHTML=r.R.map(x=>'<tr data-id="'+x.idx+'"><td>'+esc(x.n)+'</td><td class="n">'+fmt(x.m2,1)+'</td><td class="n">'+x.passo+' cm</td><td class="n">'+(x.q?fmt(x.q):'–')+'</td><td class="n">'+x.c+'</td><td class="n">'+fmt(x.tubo)+' m</td></tr>').join('');
   last=r;last.tot=tot;last.net=net;
-  drawSchema();
+  drawSchema();sumUI();
   }
 let last;
 
@@ -340,7 +416,21 @@ function drawSchema(){
   svg.innerHTML='<g font-family="Hanken Grotesk, Helvetica, Arial, sans-serif">'+out+pipes+add+outer+labels+coll+tag+hits+'</g>';
   zona(r);
 }
-let selRoom=null,ZC={};
+let selRoom=null,ZC={},step=1;
+const STEPS=['Progetto','Stanze e potenza','Collettore e schema','Preventivo'];
+function go(n,keep){step=Math.max(1,Math.min(4,n));ls.set('rad.step',step);
+  document.querySelectorAll('.step').forEach(e=>e.hidden=+e.dataset.step!==step);
+  document.querySelectorAll('#steps li').forEach((li,i)=>{li.className=i+1===step?'cur':i+1<step?'done':'';li.querySelector('button').setAttribute('aria-current',i+1===step?'step':'false')});
+  $('barFill').style.width=(step*25)+'%';
+  $('bPrev').hidden=step===1;$('bNext').hidden=step===4;
+  $('bNext').innerHTML='Avanti<span class="lg">: '+(STEPS[step]||'')+'</span> →';
+  $('bPrev').innerHTML='← <span class="lg">'+(STEPS[step-2]||'')+'</span><span class="sm">Indietro</span>';
+  document.querySelector('main.lay').classList.toggle('s4',step===4);$('sum').hidden=step===4;
+  if(step===3)requestAnimationFrame(drawSchema);
+  sumUI();
+  if(!keep)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function sumUI(){const r=last;if(!r)return;
+  $('sum').innerHTML='<h4>Riepilogo</h4><dl>'+[['Superficie',fmt(r.area)+' m²'],['Sistema',r.sys==='trad'?'Tradizionale':'Spider '+(r.sys==='std'?'Standard':'Slim')],['Circuiti',r.circ],['Collettori',r.nColl+(r.nColl===1?' · '+(r.vie[0]||0)+' vie':'')],['Tubo',fmt(r.tubo)+' m']].map(k=>'<div><dt>'+k[0]+'</dt><dd>'+k[1]+'</dd></div>').join('')+'</dl>'+(step<4?'<button class="pri go" data-go="4">Vai al preventivo</button>':'')}
 function pick(id){selRoom=selRoom===id?null:id;drawSchema()}
 function zona(r){const z=$('zona'),x=selRoom&&r.R.find(q=>q.idx===selRoom);
   [...$('circ').tBodies[0].rows].forEach((tr,i)=>tr.classList.toggle('sel',!!x&&r.R[i]===x));
@@ -408,6 +498,8 @@ function bind(){
   $('perRoom').onchange=e=>{S.perRoom=e.target.checked;roomsUI();render()};
   $('rooms').addEventListener('input',e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;S.rooms[i][f]=e.target.value;render()});
   $('rooms').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const i=+d.dataset.del;S.rooms.splice(i,1);if(S.collRoom===String(i))S.collRoom='0';else if(S.collRoom!=='c'&&+S.collRoom>i)S.collRoom=String(+S.collRoom-1);roomsUI();render()});
+  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
+  $('bNext').onclick=()=>go(step+1);$('bPrev').onclick=()=>go(step-1);
   $('addRoom').onclick=()=>{S.rooms.push({n:'Stanza '+(S.rooms.length+1),t:'Camera',m2:12,kw:''});roomsUI();render();$('rn'+(S.rooms.length-1)).focus()};
   $('bom').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value.trim();if(v)prices[k]=v.replace(',','.');else delete prices[k];ls.set('rad.prices',prices);render()});
   $('listino').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();let n=0;
@@ -422,11 +514,11 @@ function bind(){
   $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csv().replace(/;/g,'\t').replace(/"/g,''));toast('Distinta copiata.')}catch(e){toast('Copia non consentita in questa vista.')}};
   $('bSave').onclick=()=>{const n=(S.nome||'').trim();if(!n){toast('Dai un nome al progetto per salvarlo.');$('pNome').focus();return}const all=ls.get('rad.projects',{});all[n]=JSON.parse(JSON.stringify(S));ls.set('rad.projects',all);savedUI();toast('Salvato su questo dispositivo.')};
   $('saved').addEventListener('click',e=>{const b=e.target.closest('[data-load]');if(!b)return;const all=ls.get('rad.projects',{});if(all[b.dataset.load]){S=all[b.dataset.load];fill()}});
-  $('bNew').onclick=()=>{S={nome:'',cliente:'',reno:false,spess:50,kw:'',perRoom:false,corr:true,corrM2:8,collRoom:'c',collWall:'N',rooms:[{n:'Soggiorno',t:'Soggiorno',m2:25,kw:''},{n:'Camera',t:'Camera',m2:14,kw:''},{n:'Bagno',t:'Bagno',m2:6,kw:''}]};fill()};
+  $('bNew').onclick=()=>{S={nome:'',cliente:'',reno:false,spess:50,kw:'',perRoom:false,corr:true,corrM2:8,collRoom:'c',collWall:'N',rooms:[{n:'Soggiorno',t:'Soggiorno',m2:25,kw:''},{n:'Camera',t:'Camera',m2:14,kw:''},{n:'Bagno',t:'Bagno',m2:6,kw:''}]};fill();go(1)};
   new ResizeObserver(drawSchema).observe($('schema'));
   $('schema').addEventListener('click',e=>{const h=e.target.closest('.hit');if(h)pick(h.dataset.id);else if(selRoom)pick(selRoom)});
   $('schema').addEventListener('keydown',e=>{const h=e.target.closest('.hit');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(h.dataset.id);setTimeout(()=>{const n=$('schema').querySelector('.hit[data-id="'+h.dataset.id+'"]');n&&n.focus()})}});
-  $('circ').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){pick(tr.dataset.id);$('schema').scrollIntoView({behavior:'smooth',block:'center'})}});
+  $('circ').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){selRoom=null;go(3,true);pick(tr.dataset.id);$('schema').scrollIntoView({behavior:'smooth',block:'center'})}});
 }
 function fill(){
   $('pNome').value=S.nome||'';$('pCliente').value=S.cliente||'';$('spess').value=S.spess;$('kw').value=S.kw;$('perRoom').checked=!!S.perRoom;$('corr').checked=!!S.corr;$('corrM2').value=S.corrM2;
@@ -436,6 +528,7 @@ function start(d){
   S=(d&&d.rooms)?d:ls.get('rad.current',null)||JSON.parse(JSON.stringify(SAMPLE));
   parUI();savedUI();bind();fill();
   setInterval(()=>ls.set('rad.current',S),3000);
+  go(ls.get('rad.step',1),true);
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 start({});
