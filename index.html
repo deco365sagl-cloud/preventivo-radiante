@@ -83,7 +83,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </head>
 <body>
 <header><div class="wrap">
-<div><h1>Preventivo radiante</h1><p>Inserisci stanze, metri quadri e collettore: circuiti, collettori e distinta materiali Giacomini si calcolano subito.</p></div>
+<div><img src="img/logo-giacomini-bianco.png" alt="Giacomini" width="220" height="44" style="display:block;width:220px;height:auto;margin-bottom:14px"><h1>Preventivo radiante</h1><p>Inserisci stanze, metri quadri e collettore: circuiti, collettori e distinta materiali Giacomini si calcolano subito.</p></div>
 <div class="proj"><button id="bNew" style="color:#fff;border-color:#fff;background:transparent">Nuovo</button><button id="bSave" style="color:#b3122b;border-color:#fff;background:#fff">Salva progetto</button></div>
 </div></header>
 
@@ -124,8 +124,9 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <div><label for="collRoom">In quale stanza</label><select id="collRoom"></select></div>
 <div><label for="collWall">Su quale parete</label><select id="collWall"><option value="N">Nord</option><option value="E">Est</option><option value="S">Sud</option><option value="O">Ovest</option></select></div>
 </div>
-<h3>Schema semplificato</h3>
-<svg id="schema" width="100%" height="220" role="img" aria-label="Schema semplificato dell'abitazione"></svg>
+<h3>Schema dell'impianto</h3>
+<svg id="schema" width="100%" height="300" role="img" aria-label="Schema dell'abitazione con circuiti e collettore" style="display:block"></svg>
+<p class="hint" style="display:flex;flex-wrap:wrap;gap:6px 16px"><span><b style="color:#e0435c">━</b> mandata</span><span><b style="color:#1f7ae0">┅</b> ritorno</span><span><b style="color:#b3122b">▬</b> collettore</span><span>ogni colore nelle stanze è un circuito</span></p>
 </section>
 
 <section>
@@ -152,7 +153,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <p class="hint">Stima indicativa: codici articolo da verificare, quantità da confermare con il progetto esecutivo.</p>
 </section>
 </main>
-<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.2</p>
+<p class="foot wrap">Codici e confezioni dal catalogo Giacomini Svizzera 2026/27. Versione di prova, fase 1 · v0.3</p>
 <div id="toast" role="status"></div>
 
 <script>
@@ -166,6 +167,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
 const fmt=(x,d=0)=>x.toLocaleString('it-CH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const PHOTOS=[['R553FZ','collettore'],['R500Y','cassetta'],['R979TG','pannello-tg'],['R979SY101','spider'],['R979SY005','spider-slim'],['R996T','tubo-pex'],['R978','tubo-pex'],['R984','barriera'],['K369A','striscia'],['K376','additivo'],['KAD','colla'],['R549P','curva'],['R179MX','adattatore-am'],['R179X','adattatore'],['R473','testa']];
+const photo=c=>{const p=PHOTOS.find(x=>c.startsWith(x[0]));return p?'img/'+p[1]+'.jpg':''};
 let P=Object.assign({},DEF,ls.get('rad.par',{}));
 let prices=ls.get('rad.prices',{});
 let S;
@@ -191,7 +194,7 @@ function calc(s,P){
     const tubo=tIn+c*2*d;
     if(q>P.maxW)over.push(r.n+' ('+fmt(q)+' W/m²)');
     if(tubo/c>Lmax)warns.push(r.n+': circuiti oltre '+Lmax+' m, avvicinare il collettore.');
-    return {n:r.n,m2:r.m2,passo,q,c,tubo,perim:4*Math.sqrt(r.m2)};
+    return {idx:r.idx,n:r.n,m2:r.m2,passo,q,c,tubo,perim:4*Math.sqrt(r.m2)};
   });
   if(over.length)warns.push('Oltre la resa massima di '+P.maxW+' W/m²: '+over.join(', ')+'. Valutare un\u2019integrazione.');
   const circ=R.reduce((a,r)=>a+r.c,0), tubo=R.reduce((a,r)=>a+r.tubo,0), perim=R.reduce((a,r)=>a+r.perim,0);
@@ -253,12 +256,12 @@ function render(){
   const val=$('valuta').value, sc=num($('sconto').value);
   let tot=0;
   $('bom').tBodies[0].innerHTML=r.B.map((b,i)=>{const key=b.code==='—'?b.d:b.code;const p=num(prices[key]);const t=p*b.q;tot+=t;
-    return '<tr><td>'+esc(b.d)+'<small>'+esc(b.code==='—'?'codice da catalogo':b.code)+'</small></td><td class="n">'+fmt(b.q)+' '+esc(b.u)+'</td><td class="n"><input aria-label="Prezzo unitario '+esc(b.d)+'" data-k="'+esc(key)+'" id="pr'+i+'" inputmode="decimal" value="'+(prices[key]??'')+'"></td><td class="n">'+(p?fmt(t,2):'')+'</td></tr>'}).join('');
+    const ph=photo(b.code);return '<tr><td><div style="display:flex;gap:10px;align-items:center">'+(ph?'<img src="'+ph+'" alt="" width="48" height="48" loading="lazy" style="flex:none;border-radius:8px;background:#fff;border:1px solid var(--line)">':'')+'<div>'+esc(b.d)+'<small>'+esc(b.code==='—'?'codice da catalogo':b.code)+'</small></div></div></td><td class="n">'+fmt(b.q)+' '+esc(b.u)+'</td><td class="n"><input aria-label="Prezzo unitario '+esc(b.d)+'" data-k="'+esc(key)+'" id="pr'+i+'" inputmode="decimal" value="'+(prices[key]??'')+'"></td><td class="n">'+(p?fmt(t,2):'')+'</td></tr>'}).join('');
   const net=tot*(1-sc/100);
   $('bom').tFoot.innerHTML='<tr><td>Totale'+(sc?' (sconto '+fmt(sc)+'%)':'')+'</td><td></td><td></td><td class="n">'+(tot?val+' '+fmt(net,2):val+' —')+'</td></tr>';
   $('circ').tBodies[0].innerHTML=r.R.map(x=>'<tr><td>'+esc(x.n)+'</td><td class="n">'+fmt(x.m2,1)+'</td><td class="n">'+x.passo+' cm</td><td class="n">'+(x.q?fmt(x.q):'–')+'</td><td class="n">'+x.c+'</td><td class="n">'+fmt(x.tubo)+' m</td></tr>').join('');
-  drawSchema();
   last=r;last.tot=tot;last.net=net;
+  drawSchema();
   }
 let last;
 
@@ -271,23 +274,60 @@ function roomsUI(){
     '<button class="del" data-del="'+i+'" aria-label="Elimina '+esc(r.n)+'">✕</button></div>').join('');
 }
 
+const CIRC=['#e0435c','#1f7ae0','#e8891c','#16a085','#8b5cf6','#c2410c','#0e7490','#db2777','#65a30d','#b45309'];
 function drawSchema(){
-  const svg=$('schema'),W=svg.clientWidth||600,H=220,pad=4;
-  const rs=S.rooms.map((r,i)=>({n:r.n||('Stanza '+(i+1)),m2:num(r.m2),id:String(i)})).filter(r=>r.m2>0);
+  const svg=$('schema');if(!svg)return;
+  const W=Math.max(300,svg.clientWidth||600),H=Math.round(Math.min(460,Math.max(260,W*0.62)));
+  svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  const ink=getComputedStyle(document.body).color,card=getComputedStyle($('out')).backgroundColor;
+  const r=last||calc(S,P),byId={};r.R.forEach(x=>byId[x.idx]=x);
+  const rs=S.rooms.map((x,i)=>({id:String(i),n:x.n||('Stanza '+(i+1)),m2:num(x.m2),t:x.t})).filter(x=>x.m2>0);
+  if(!rs.length){svg.innerHTML='';return}
   const top=[],bot=[];let a=0,b=0;
-  rs.forEach(r=>{if(a<=b){top.push(r);a+=r.m2}else{bot.push(r);b+=r.m2}});
-  const ch=S.corr?30:0,rh=(H-ch-pad*2)/2;
-  let out='';
-  const row=(arr,y)=>{const sum=arr.reduce((s,r)=>s+r.m2,0)||1;let x=pad;arr.forEach(r=>{const w=(W-pad*2)*r.m2/sum;out+=box(x,y,w,rh,r);x+=w})};
-  const box=(x,y,w,h,r)=>{const sel=r.id===S.collRoom;let s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--soft)" stroke="'+(sel?'var(--red)':'var(--ink)')+'" stroke-width="'+(sel?3:1.5)+'"/>';
-    if(w>46)s+='<text x="'+(x+8)+'" y="'+(y+20)+'" font-size="13" font-weight="600" fill="var(--ink)">'+esc(r.n.length*7>w-12?r.n.slice(0,Math.max(3,Math.floor((w-16)/7)))+'…':r.n)+'</text><text x="'+(x+8)+'" y="'+(y+37)+'" font-size="12" fill="var(--mute)">'+fmt(r.m2,1)+' m²</text>';
-    if(sel)s+=marker(x,y,w,h);return s};
-  const marker=(x,y,w,h)=>{const m={N:[x+w/2-14,y+2,28,10],S:[x+w/2-14,y+h-12,28,10],E:[x+w-12,y+h/2-14,10,28],O:[x+2,y+h/2-14,10,28]}[S.collWall];return '<rect x="'+m[0]+'" y="'+m[1]+'" width="'+m[2]+'" height="'+m[3]+'" rx="2" fill="var(--red)"><title>Collettore</title></rect>'};
-  row(top,pad);
-  if(S.corr){const y=pad+rh;out+=box(pad,y,W-pad*2,ch,{n:'Corridoio',m2:num(S.corrM2),id:'c'}).replace(/<text[^>]*y="[^"]*"[^>]*font-size="12"[^>]*>[^<]*<\/text>/,'')}
-  row(bot,pad+rh+ch);
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=out;
+  rs.forEach(x=>{if(a<=b){top.push(x);a+=x.m2}else{bot.push(x);b+=x.m2}});
+  const pad=12,x0=pad,y0=pad,w=W-2*pad,h=H-2*pad,ch=S.corr?Math.max(26,Math.round(h*0.12)):0;
+  const th=bot.length?Math.round((h-ch)*a/(a+b)):h-ch;
+  const R={};
+  const place=(arr,y,rh)=>{const sum=arr.reduce((s,x)=>s+x.m2,0);let x=x0;arr.forEach((q,i)=>{const ww=i===arr.length-1?x0+w-x:Math.round(w*q.m2/sum);R[q.id]=Object.assign({x,y,w:ww,h:rh,top:y===y0},q);x+=ww})};
+  place(top,y0,th);if(S.corr)R.c={id:'c',n:'Corridoio',m2:num(S.corrM2),t:'Corridoio',x:x0,y:y0+th,w,h:ch};
+  if(bot.length)place(bot,y0+th+ch,h-th-ch);
+  let out='',pipes='',labels='',ci=0;
+  const serp=(x,y,ww,hh,s,col)=>{if(ww<10||hh<10)return '';const horiz=ww>=hh;let d='',n=Math.max(1,Math.floor((horiz?hh:ww)/s));
+    for(let k=0;k<n;k++){const o=(k+0.5)*(horiz?hh:ww)/n;if(horiz){const yy=y+o,xa=k%2?x+ww:x,xb=k%2?x:x+ww;d+=(k?' L':'M')+xa+' '+yy+' L'+xb+' '+yy}else{const xx=x+o,ya=k%2?y+hh:y,yb=k%2?y:y+hh;d+=(k?' L':'M')+xx+' '+ya+' L'+xx+' '+yb}}
+    return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>'};
+  Object.values(R).forEach(q=>{
+    const isC=q.id==='c',bath=q.t==='Bagno';
+    out+='<rect x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" fill="'+(isC?'rgba(140,140,140,.10)':bath?'rgba(31,122,224,.08)':'rgba(179,18,43,.04)')+'" stroke="'+ink+'" stroke-width="2"/>';
+    const info=byId[q.id];if(!info)return;
+    const m=isC?5:9,ix=q.x+m,iy=q.y+m,iw=q.w-2*m,ih=q.h-2*m,c=info.c,s=info.passo===10?5:7.5,alongW=iw>=ih;
+    for(let k=0;k<c;k++){const col=CIRC[ci++%CIRC.length];
+      if(alongW){const pw=iw/c;pipes+=serp(ix+k*pw+(k?3:0),iy,pw-(k?3:0),ih,s,col)}else{const ph=ih/c;pipes+=serp(ix,iy+k*ph+(k?3:0),iw,ph-(k?3:0),s,col)}}
+    if(isC){const ct='Corridoio · '+fmt(q.m2,1)+' m²',cw2=ct.length*6.2+16;labels+='<g><rect x="'+(q.x+8)+'" y="'+(q.y+q.h/2-9)+'" width="'+cw2+'" height="18" rx="9" fill="'+card+'" opacity=".95"/><text x="'+(q.x+16)+'" y="'+(q.y+q.h/2+4)+'" font-size="11" font-weight="600" fill="'+ink+'">'+ct+'</text></g>';return}
+    if(q.w>60&&q.h>44){const mx=q.w-16,opts=[fmt(q.m2,1)+' m² · '+c+' circ. · p '+info.passo,fmt(q.m2,1)+' m² · '+c+' circ.',fmt(q.m2,0)+' m² · '+c+'c',fmt(q.m2,0)+' m²'],t2=opts.find(t=>t.length*5.9+14<=mx)||opts[3],tw=Math.min(mx,Math.max(q.n.length*7.2,t2.length*5.9)+14);
+      labels+='<g><rect x="'+(q.x+8)+'" y="'+(q.y+8)+'" width="'+tw+'" height="36" rx="8" fill="'+card+'" opacity=".93"/><text x="'+(q.x+15)+'" y="'+(q.y+23)+'" font-size="12.5" font-weight="700" fill="'+ink+'">'+esc(q.n.length*7.2>tw-10?q.n.slice(0,Math.max(3,Math.floor((tw-18)/7.2)))+'…':q.n)+'</text><text x="'+(q.x+15)+'" y="'+(q.y+37)+'" font-size="10.5" fill="'+ink+'" opacity=".75">'+t2+'</text></g>'}
+    else if(q.w>36)labels+='<text x="'+(q.x+5)+'" y="'+(q.y+14)+'" font-size="10" font-weight="700" fill="'+ink+'">'+esc(q.n.slice(0,Math.floor(q.w/7)))+'</text>';
+  });
+  // collettore e adduzioni
+  const cr=R[S.collRoom]||Object.values(R)[0],wall=S.collWall,cw=34,chh=12;
+  let cx,cy,vert=false;
+  if(wall==='N'){cx=cr.x+cr.w/2;cy=cr.y+chh/2+2}else if(wall==='S'){cx=cr.x+cr.w/2;cy=cr.y+cr.h-chh/2-2}else{vert=true;cy=cr.y+cr.h/2;cx=wall==='E'?cr.x+cr.w-chh/2-2:cr.x+chh/2+2}
+  let add='';
+  const midY=S.corr?R.c.y+R.c.h/2:null;
+  Object.values(R).forEach((q,i)=>{if(q.id===cr.id||(q.id==='c'))return;
+    const ax=q.x+q.w/2,ay=S.corr?(q.top?R.c.y:R.c.y+R.c.h):q.y+q.h/2;
+    [[-2,'#e0435c'],[2,'#1f7ae0']].forEach(([o,col])=>{const d=S.corr?'M'+(cx+o)+' '+cy+' L'+(cx+o)+' '+(midY+o)+' L'+(ax+o)+' '+(midY+o)+' L'+(ax+o)+' '+(ay+(q.top?-10:10)):'M'+(cx+o)+' '+cy+' L'+(ax+o)+' '+cy+' L'+(ax+o)+' '+ay;
+      add+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.4" stroke-dasharray="'+(o<0?'':'4 3')+'" opacity=".9"/>'})});
+  const vie=r.vie[0]||0;
+  const coll='<g><rect x="'+(cx-(vert?chh:cw)/2)+'" y="'+(cy-(vert?cw:chh)/2)+'" width="'+(vert?chh:cw)+'" height="'+(vert?cw:chh)+'" rx="3" fill="#b3122b" stroke="'+card+'" stroke-width="2"/></g>';
+  const tag='<g><rect x="'+Math.min(W-118,Math.max(4,cx-56))+'" y="'+(cy+(wall==='S'?-36:14))+'" width="112" height="20" rx="10" fill="#b3122b"/><text x="'+(Math.min(W-118,Math.max(4,cx-56))+56)+'" y="'+(cy+(wall==='S'?-22:28))+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Collettore '+vie+' vie'+(r.nColl>1?' ×'+r.nColl:'')+'</text></g>';
+  const outer='<rect x="'+(x0-2)+'" y="'+(y0-2)+'" width="'+(w+4)+'" height="'+(h+4)+'" rx="6" fill="none" stroke="'+ink+'" stroke-width="5"/>';
+  svg.innerHTML='<g font-family="Hanken Grotesk, Helvetica, Arial, sans-serif">'+out+pipes+add+outer+labels+coll+tag+'</g>';
 }
+function svgPng(){return new Promise(ok=>{try{const svg=$('schema'),W=+svg.getAttribute('viewBox').split(' ')[2],H=+svg.getAttribute('viewBox').split(' ')[3];
+  let xml=new XMLSerializer().serializeToString(svg);if(!/xmlns=/.test(xml))xml=xml.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');xml=xml.replace('width="100%"','width="'+W+'"');
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);ok({d:c.toDataURL('image/jpeg',0.9),W,H})};
+  img.onerror=()=>ok(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)}catch(e){ok(null)}})}
+function imgData(u){return fetch(u).then(r=>r.ok?r.blob():null).then(b=>b?new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)}):null).catch(()=>null)}
 
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 
@@ -306,12 +346,23 @@ async function pdf(){
   try{
     if(!window.jspdf){toast('Preparo il PDF…');await loadLib('jspdf.umd.min.js','jspdf@2.5.1');await loadLib('jspdf.plugin.autotable.min.js','jspdf-autotable@3.8.2')}
     const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),r=last,val=$('valuta').value;
-    doc.setFillColor(179,18,43);doc.rect(0,0,210,28,'F');doc.setTextColor(255);doc.setFontSize(18);doc.text('Preventivo di massima · pavimento radiante',14,13);
-    doc.setFontSize(10);doc.text((S.nome||'Progetto')+(S.cliente?' · '+S.cliente:'')+' · '+new Date().toLocaleDateString('it-CH'),14,21);
-    doc.setTextColor(23,33,43);doc.setFontSize(11);
+    const logo=await imgData('img/logo-giacomini.png'),sch=await svgPng();
+    const phs={};for(const b of r.B){const u=photo(b.code);if(u&&!(u in phs))phs[u]=await imgData(u)}
+    if(logo)doc.addImage(logo,'PNG',14,10,55,11);
+    doc.setTextColor(179,18,43);doc.setFontSize(16);doc.text('Preventivo di massima',196,15,{align:'right'});
+    doc.setTextColor(86,97,109);doc.setFontSize(9);doc.text('Pavimento radiante · '+new Date().toLocaleDateString('it-CH'),196,21,{align:'right'});
+    doc.setDrawColor(179,18,43);doc.setLineWidth(0.8);doc.line(14,26,196,26);
+    doc.setTextColor(23,33,43);doc.setFontSize(12);doc.text((S.nome||'Progetto')+(S.cliente?' · '+S.cliente:''),14,34);
+    doc.setFontSize(10);
     const sysTxt=r.sys==='trad'?'Nuova costruzione · pannello bugnato':'Ristrutturazione · Spider '+(r.sys==='std'?'Standard':'Slim');
-    doc.text([sysTxt,'Superficie '+fmt(r.area)+' m²'+(r.kwTot?' · potenza '+fmt(r.kwTot,1)+' kW':'')+' · '+r.circ+' circuiti · '+r.nColl+' collettore/i · '+fmt(r.tubo)+' m di tubo'],14,38);
-    doc.autoTable({startY:48,head:[['Codice','Articolo','Q.tà','U.','Prezzo un.','Totale']],body:bomRows(),foot:[['','Totale'+(num($('sconto').value)?' (sconto '+$('sconto').value+'%)':''),'','','',r.tot?val+' '+r.net.toFixed(2):'']],headStyles:{fillColor:[23,33,43]},footStyles:{fillColor:[241,243,245],textColor:[23,33,43]},styles:{fontSize:9},columnStyles:{2:{halign:'right'},4:{halign:'right'},5:{halign:'right'}}});
+    doc.text([sysTxt,'Superficie '+fmt(r.area)+' m²'+(r.kwTot?' · potenza '+fmt(r.kwTot,1)+' kW':'')+' · '+r.circ+' circuiti · '+r.nColl+' collettore/i · '+fmt(r.tubo)+' m di tubo'],14,40);
+    let y0=50;
+    if(sch){const hh=Math.min(95,182*sch.H/sch.W),ww=hh*sch.W/sch.H;doc.addImage(sch.d,'JPEG',14+(182-ww)/2,y0,ww,hh);y0+=hh+6}
+    const rows=bomRows();
+    doc.autoTable({startY:y0,head:[['','Codice','Articolo','Q.tà','U.','Prezzo un.','Totale']],body:rows.map(x=>['',...x]),foot:[['','','Totale'+(num($('sconto').value)?' (sconto '+$('sconto').value+'%)':''),'','','',r.tot?val+' '+r.net.toFixed(2):'']],
+      headStyles:{fillColor:[179,18,43]},footStyles:{fillColor:[241,243,245],textColor:[23,33,43]},styles:{fontSize:9,valign:'middle',minCellHeight:13},
+      columnStyles:{0:{cellWidth:15},1:{cellWidth:24},3:{halign:'right'},5:{halign:'right'},6:{halign:'right'}},
+      didDrawCell:d=>{if(d.section==='body'&&d.column.index===0){const u=photo(r.B[d.row.index].code),im=phs[u];if(im)doc.addImage(im,'JPEG',d.cell.x+1.5,d.cell.y+1,11,11)}}});
     doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['Stanza','m²','Passo','W/m²','Circuiti','Tubo m']],body:r.R.map(x=>[x.n,fmt(x.m2,1),x.passo+' cm',x.q?fmt(x.q):'–',x.c,fmt(x.tubo)]),headStyles:{fillColor:[23,33,43]},styles:{fontSize:9}});
     let y=doc.lastAutoTable.finalY+8;doc.setFontSize(9);doc.setTextColor(86,97,109);
     r.warns.concat(['Stima indicativa: codici articolo da verificare, quantità da confermare con il progetto esecutivo.']).forEach(w=>{const l=doc.splitTextToSize(w,182);if(y>280){doc.addPage();y=16}doc.text(l,14,y);y+=l.length*4.5+1});
