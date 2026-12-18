@@ -295,9 +295,10 @@ function save(filename,data){
   try{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('Download non riuscito.')}
 }
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+const loadLib=(file,pkg)=>loadScript('vendor/'+file).catch(()=>loadScript('https://cdn.jsdelivr.net/npm/'+pkg+'/dist/'+file));
 async function pdf(){
   try{
-    if(!window.jspdf){toast('Preparo il PDF…');await loadScript('vendor/jspdf.umd.min.js');await loadScript('vendor/jspdf.plugin.autotable.min.js')}
+    if(!window.jspdf){toast('Preparo il PDF…');await loadLib('jspdf.umd.min.js','jspdf@2.5.1');await loadLib('jspdf.plugin.autotable.min.js','jspdf-autotable@3.8.2')}
     const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),r=last,val=$('valuta').value;
     doc.setFillColor(179,18,43);doc.rect(0,0,210,28,'F');doc.setTextColor(255);doc.setFontSize(18);doc.text('Preventivo di massima · pavimento radiante',14,13);
     doc.setFontSize(10);doc.text((S.nome||'Progetto')+(S.cliente?' · '+S.cliente:'')+' · '+new Date().toLocaleDateString('it-CH'),14,21);
